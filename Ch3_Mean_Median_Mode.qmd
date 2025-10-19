@@ -1,0 +1,191 @@
+---
+title: "Ch2_Frequency Distributions"
+author: "Rodolfo León"
+format: pdf
+editor: source
+editor_options: 
+  chunk_output_type: inline
+---
+
+```{r setup, include=FALSE}
+knitr::opts_knit$set(root.dir = "C:/Users/rodol/OneDrive/Documents/Workspace_RStudio/Schaums_statistics", echo = TRUE, warning = FALSE, message = TRUE)
+```
+
+```{r}
+suppressPackageStartupMessages({
+library(tidyverse)
+library(pander)
+})
+```
+
+```{r}
+# Set pander options for table formatting
+panderOptions('table.split.table', Inf)   # Avoid splitting tables across pages
+panderOptions('table.style', 'multiline') # Enable multiline cell text wrapping
+panderOptions('table.alignment.default', 'center') # Align text to the center
+panderOptions('table.alignment.rownames', 'left') # Align row names (first column) to the left
+panderOptions('table.emphasize.rownames', FALSE)  # Remove the ** from row names
+```
+
+### Problem 2.2 (simplified)
+
+```{r}
+# Data
+data <- tibble(
+  Score = c(85, 90, 78, 92, 88, 76, 95, 89, 84, 91,
+            87, 93, 80, 82, 94, 77, 81, 86, 83, 79)
+)
+# Function to create frequency distribution table
+frequency_distribution <- function(data, variable) {
+  freq_table <- data %>%
+    group_by({{ variable }}) %>%
+    summarise(Frequency = n()) %>%
+    mutate(Relative_Frequency = Frequency / sum(Frequency),
+           Cumulative_Frequency = cumsum(Frequency),
+           Cumulative_Relative_Frequency = cumsum(Relative_Frequency)) %>%
+    ungroup()
+  return(freq_table)
+}
+# Create frequency distribution table for 'Score'
+freq_table <- frequency_distribution(data, Score)
+# Display the frequency distribution table using pander
+pander(freq_table, caption = "Frequency Distribution Table for Scores")  
+```
+
+### Problem 3.12
+
+```{r}
+employees <- c(60,20)
+wages <- c(10, 13)
+
+# Calculate weighted mean
+mean_wage <- weighted.mean(wages, employees)
+
+# Print the result
+cat("The mean wage is: ")
+cat(mean_wage)
+
+```
+
+```{r}
+# Define the function
+calculate_mean_wage <- function(employees, wages, na.rm = FALSE) {
+  if (length(employees) != length(wages)) {
+    stop("Length of employees and wages must be equal.")
+  }
+  
+  mean_wage <- weighted.mean(wages, employees, na.rm = na.rm)
+  return(mean_wage)
+}
+
+# Example usage
+employees <- c(60, 20)
+wages <- c(10, 13)
+
+mean_wage <- calculate_mean_wage(employees, wages)
+print(mean_wage)
+
+```
+
+### Problem 3.15
+
+```{r}
+height <- c('60-62', '63-65', '66-68', '69-71', '72-74')
+mark <- c(61, 64, 67, 70, 73)
+frequency <- c(5, 18, 42, 27, 8)
+fX <- weighted.mean(mark, frequency)
+
+headings <- c('Height (in)', 'Class Mark (X)', 'Frequency (f)', 'fX' )
+
+cat(fX)
+```
+
+```{r}
+# Define the data
+height <- c('60-62', '63-65', '66-68', '69-71', '72-74')
+mark <- c(61, 64, 67, 70, 73)
+frequency <- c(5, 18, 42, 27, 8)
+
+# Calculate fX (frequency * class mark)
+fX <- frequency * mark
+
+# Create a data frame with the specified headings
+df <- data.frame(
+  Height = height,
+  Mark = mark,
+  Frequency = frequency,
+  fX = fX
+)
+colnames(df) <- c("Height (in)", "Class Mark (X)", "Frequency (f)", "fX")
+
+# Create a row for sums
+sum_row <- data.frame(
+  Height = "Total",
+  Mark = "",
+  Frequency = sum(frequency),
+  fX = sum(fX)
+)
+colnames(sum_row) <- colnames(df)
+
+# Combine the data frame with the sum row
+df_with_sum <- rbind(df, sum_row)
+
+# Print the table
+print("Table of Height Distribution:")
+pander(df_with_sum)
+
+# Calculate and print the weighted average
+weighted_avg <- weighted.mean(mark, frequency)
+cat("\nWeighted Average (mean of Class Mark (X) weighted by Frequency (f)):", round(weighted_avg, 2), "\n")
+```
+
+### Problem 3.23
+
+```{r}
+# Define the data
+
+mark <- seq(255, 315, 10)
+frequency <- c(8,10,16,14,10,5,2)
+
+# Calculate fX (frequency * class mark)
+fX <- frequency * mark
+
+# Create a data frame with the specified headings
+df <- data.frame(
+    X = mark,
+    f = frequency,
+    fX = fX
+)
+colnames(df) <- c("X", "f", "fX")
+
+# Create a row for sums
+sum_row <- data.frame(
+  Mark = "Total",
+  Frequency = sum(frequency),
+  fX = sum(fX)
+)
+colnames(sum_row) <- colnames(df)
+
+# Combine the data frame with the sum row
+df_with_sum <- rbind(df, sum_row)
+
+# Print the table
+print("Table of Height Distribution:")
+pander(df_with_sum)
+
+# Calculate and print the weighted average
+weighted_avg <- weighted.mean(mark, frequency)
+cat("\nWeighted Average (mean of Class Mark (X) weighted by Frequency (f)):", round(weighted_avg, 2), "\n")
+```
+
+### Problem 3.39
+
+```{r}
+numbers <- c(3, 5, 6, 6, 7, 10, 12)
+
+# H = N/(sum(1/numbers))
+
+H <- length(numbers) / sum(1 / numbers)
+
+print(H)
+```
