@@ -1,0 +1,318 @@
+---
+title: "Ch1_logarithms"
+author: "Rodolfo León"
+format: docx
+editor: source
+editor_options: 
+  chunk_output_type: inline
+---
+
+```{r setup, include=FALSE}
+knitr::opts_knit$set(root.dir = "C:/Users/rodol/OneDrive/Documents/Workspace_RStudio/Schaums_statistics", echo = TRUE, warning = FALSE, message = TRUE)
+```
+
+```{r}
+suppressPackageStartupMessages({
+library(tidyverse)
+library(pander)
+library(SciViews)
+})
+```
+
+```{r}
+# Set pander options for table formatting
+panderOptions('table.split.table', Inf)   # Avoid splitting tables across pages
+panderOptions('table.style', 'multiline') # Enable multiline cell text wrapping
+panderOptions('table.alignment.default', 'center') # Align text to the center
+panderOptions('table.alignment.rownames', 'left') # Align row names (first column) to the left
+panderOptions('table.emphasize.rownames', FALSE)  # Remove the ** from row names
+```
+
+## Example 31
+
+### Calculate logarithms
+
+### a) Directly
+
+```{r}
+repeat {
+  userInput <- readline("Enter the number and the log base separated by a comma (e.g., 100,10) or -1 to exit: ")
+  
+  if (userInput == "-1") {
+    cat("Exiting the logarithm calculator.\n")
+    break
+  }
+  
+  input_parts <- strsplit(userInput, ",")[[1]]
+  
+  if (length(input_parts) != 2) {
+    cat("Invalid input format. Please enter two numbers separated by a comma.\n")
+    next
+  }
+  
+  number <- as.numeric(trimws(input_parts[1]))
+  base <- as.numeric(trimws(input_parts[2]))
+  
+  if (is.na(number) || is.na(base) || number <= 0 || base <= 0 || base == 1) {
+    cat("Invalid values. Number and base must be positive, and base must not be 1.\n")
+    next
+  }
+  
+  result <- log(number, base = base)
+  cat("The logarithm of", number, "with base", base, "is:", result, "\n")
+}
+```
+
+### b) With a function
+
+```{r}
+log_calculator <- function() {
+  repeat {
+    userInput <- readline("Enter the number and the log base separated by a comma (e.g., 100,10) or -1 to exit: ")
+    
+    if (userInput == "-1") {
+      cat("Exiting the logarithm calculator.\n")
+      break
+    }
+    
+    input_parts <- strsplit(userInput, ",")[[1]]
+    
+    if (length(input_parts) != 2) {
+      cat("Invalid input format. Please enter two numbers separated by a comma.\n")
+      next
+    }
+    
+    number <- as.numeric(trimws(input_parts[1]))
+    base <- as.numeric(trimws(input_parts[2]))
+    
+    if (is.na(number) || is.na(base) || number <= 0 || base <= 0 || base == 1) {
+      cat("Invalid values. Number and base must be positive, and base must not be 1.\n")
+      next
+    }
+    
+    result <- log(number, base = base)
+    cat("The logarithm of", number, "with base", base, "is:", result, "\n")
+  }
+}
+```
+
+```{r}
+log_calculator()
+```
+
+### Calculate Natural Logarithms
+
+```{r}
+# Using SciViews ln() instead of R's log()
+ln_calculator <- function() {
+  repeat {
+    userInput <- readline("Enter the number or -1 to exit: ")
+    
+    if (userInput == "-1") {
+      cat("Exiting the logarithm calculator.\n")
+      break
+    }
+    
+    input_parts <- strsplit(userInput, ",")[[1]]
+    
+    number <- as.numeric(trimws(input_parts[1]))
+
+    
+    
+    result <- ln(number)
+    cat("The natural logarithm of", number, "is:", result, "\n")
+  }
+}
+```
+
+```{r}
+ln_calculator()
+```
+
+## Example 32
+
+### Table of Natural Logarithms from 1 to 5
+
+```{r}
+# Calculate natural logs for numbers 1 to 5
+numbers <- 1:5
+logs <- log(numbers)
+
+# Create a data frame with numbers as column names and logs as data
+df <- data.frame(t(logs))
+colnames(df) <- numbers
+
+# Print the table
+pander("Natural logarithms of a series of numbers")
+pander(df)
+```
+
+## Example 33
+
+```{r}
+numbers <- exp(logs)
+
+df <- data.frame(t(numbers))
+colnames(df) <- round(logs, digits=4)
+
+pander(df)
+
+```
+
+## Example 34
+
+```{r}
+# Create the list and convert to numeric
+lst <- list(1, 10, 100, 1000, 10000, 1000000)
+lst <- as.numeric(lst)
+
+# Initialize an empty data frame to store results
+df <- data.frame(x = numeric(), e_approx = numeric())
+
+# Loop through each x in lst and calculate e approximation
+for (x in lst) {
+    e <- (1 + 1/x)^x
+    df <- rbind(df, data.frame(x = x, e_approx = e))
+}
+
+# Set column names
+colnames(df) <- c("x", "e approximation")
+
+# Print the table using pander
+pander(df)
+```
+
+## Problems
+
+### Functions and Graphs
+
+### 1.14
+
+```{r}
+# Create the data frame for wheat and corn production
+df <- data.frame(
+  Year = 2002:2006,
+  Wheat = c(205, 215, 190, 205, 225),
+  Corn = c(80, 105, 110, 115, 120)
+)
+
+# Print the table
+print("Wheat and Corn Production from 2002 to 2006 (Bushels):")
+print(df)
+
+# a) Year with the least bushels of wheat produced
+min_wheat_year <- df$Year[which.min(df$Wheat)]
+cat("\na) Year with the least bushels of wheat:", min_wheat_year, "\n")
+
+# b) Year with the greatest amount of corn produced
+max_corn_year <- df$Year[which.max(df$Corn)]
+cat("b) Year with the greatest amount of corn:", max_corn_year, "\n")
+
+# c) Year with the greatest decline in wheat production
+wheat_diff <- diff(df$Wheat)  # Calculate year-to-year differences
+max_decline <- min(wheat_diff)  # Find the largest negative difference
+max_decline_year <- df$Year[which(wheat_diff == max_decline) + 1]  # Year after the decline
+cat("c) Year with the greatest decline in wheat production:", max_decline_year, 
+    "(decline of", abs(max_decline), "bushels)\n")
+
+# d) Years with equal amounts of wheat produced
+wheat_counts <- table(df$Wheat)
+equal_wheat <- as.numeric(names(wheat_counts[wheat_counts > 1]))
+equal_wheat_years <- df$Year[df$Wheat == equal_wheat]
+cat("d) Years with equal amounts of wheat:", paste(equal_wheat_years, collapse = ", "), 
+    "(", equal_wheat, "bushels)\n")
+
+# e) Year with the maximum combined amount of corn and wheat
+df$Combined <- df$Wheat + df$Corn
+max_combined_year <- df$Year[which.max(df$Combined)]
+cat("e) Year with maximum combined corn and wheat:", max_combined_year, 
+    "(", df$Combined[which.max(df$Combined)], "bushels)\n")
+```
+
+### 1.16
+
+```{r}
+X <- -2:4
+# Initialize an empty data frame to store results
+df <- data.frame(x = numeric(), y = numeric())
+
+for (x in X) {
+    y <- 2*x-3
+    df <- rbind(df, data.frame(X = x, Y = y))
+}
+
+pander(t(df))
+
+```
+
+### 1.18
+
+```{r}
+# Create a sequence from 5 to 56 with a step size of 5
+lst <- seq(from = 5, to = 51, by = 5)
+overhead <- 1000
+unitCost <- 25
+
+# Initialize an empty data frame to store results
+df <- data.frame(x = numeric(), y = numeric())
+
+for (n in lst){
+    cost <- overhead + n*25
+    df <- rbind(df, data.frame(Qty = n, Cost = cost))
+}
+pander(t(df))
+
+```
+
+### 1.20
+
+```{r}
+# Define the lists
+x <- c(5, 2, -5, 1, 3, -2.5, 0, 4)
+y <- c(2, 5, 1, -3, -4, -4.8, -2.5, 0)
+
+# Create a data frame
+df <- data.frame(X = x, Y = y)
+
+# Print the table for reference (using pander if preferred)
+print("Coordinates Table:")
+pander(t(df))
+
+# Create a scatter plot with ggplot2
+ggplot(df, aes(x = x, y = y)) +
+  geom_point(size = 3, color = "blue") +
+  ggtitle("Scatter Plot of Coordinates") +
+  xlab("x") +
+  ylab("y") +
+  theme_minimal() +
+  coord_cartesian(xlim = c(-6, 6), ylim = c(-6, 6)) +
+  theme(plot.title = element_text(hjust = 0.5)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray") +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "gray")
+ 
+```
+
+```{r}
+X <- list(-5:5)
+
+# Initialize an empty data frame to store results
+df <- data.frame(x = numeric(), y = numeric())
+
+for (x in X){
+    y <- 2*x^2-3*x-9
+    df <- rbind(df, data.frame(X = x, Y = y))
+}
+pander(t(df))
+
+# Create a scatter plot with ggplot2
+ggplot(df, aes(x = x, y = y)) +
+  geom_point(size = 3, color = "blue") +
+  ggtitle("Scatter Plot of Coordinates") +
+  xlab("x") +
+  ylab("y") +
+  theme_minimal() +
+  coord_cartesian(xlim = c(min(x)-1, max(x)+1), ylim = c(min(y-1), max(y+5))) +
+  theme(plot.title = element_text(hjust = 0.5)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray") +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "gray")
+```
