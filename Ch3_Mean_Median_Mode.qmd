@@ -131,7 +131,7 @@ colnames(sum_row) <- colnames(df)
 df_with_sum <- rbind(df, sum_row)
 
 # Print the table
-print("Table of Height Distribution:")
+cat("Table of Height Distribution:")
 pander(df_with_sum)
 
 # Calculate and print the weighted average
